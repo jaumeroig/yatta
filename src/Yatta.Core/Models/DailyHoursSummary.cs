@@ -11,6 +11,12 @@ public class DailyHoursSummary
     /// </summary>
     public DateOnly Date { get; set; }
 
+    /// <summary>Gets or sets the effective day type.</summary>
+    public DayType DayType { get; set; }
+
+    /// <summary>Gets or sets the effective working target.</summary>
+    public TimeSpan TargetDuration { get; set; }
+
     /// <summary>
     /// Total office hours worked.
     /// </summary>

@@ -22,6 +22,16 @@ public class DashboardServiceTests
         _mockActivityRepository = new Mock<IActivityRepository>();
         _mockWorkdayConfigService = new Mock<IWorkdayConfigService>();
         _mockTimeCalculatorService = new Mock<ITimeCalculatorService>();
+        _mockWorkdayConfigService.Setup(service => service.GetEffectiveConfigurationsAsync(It.IsAny<DateOnly>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .Returns(async (DateOnly start, DateOnly end, CancellationToken token) =>
+            {
+                Dictionary<DateOnly, Workday> days = [];
+                for (DateOnly date = start; date <= end; date = date.AddDays(1))
+                {
+                    days[date] = new Workday { Date = date, DayType = await _mockWorkdayConfigService.Object.GetDayTypeAsync(date, token), TargetDuration = await _mockWorkdayConfigService.Object.GetTargetDurationAsync(date, token) };
+                }
+                return days;
+            });
         _sut = new DashboardService(
             _mockTimeRecordRepository.Object,
             _mockActivityRepository.Object,

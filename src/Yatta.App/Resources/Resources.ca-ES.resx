@@ -1137,4 +1137,18 @@
   <data name="Blueprint_Toast_Close" xml:space="preserve">
     <value>Tanca</value>
   </data>
+  <data name="UI_NoMatches" xml:space="preserve"><value>No hi ha coincidències</value></data>
+  <data name="UI_RecentFirst" xml:space="preserve"><value>Activitats recents primer</value></data>
+  <data name="UI_InProgress" xml:space="preserve"><value>En curs</value></data>
+  <data name="UI_TargetReached" xml:space="preserve"><value>Objectiu assolit</value></data>
+  <data name="UI_Unsaved" xml:space="preserve"><value>Canvis pendents de desar</value></data>
+  <data name="UI_Week" xml:space="preserve"><value>Aquesta setmana</value></data>
+  <data name="UI_Month" xml:space="preserve"><value>Aquest mes</value></data>
+  <data name="UI_InvalidRange" xml:space="preserve"><value>La data final ha de ser igual o posterior a la inicial</value></data>
+  <data name="UI_StopClose" xml:space="preserve"><value>Aturar i tancar</value></data>
+  <data name="UI_KeepClose" xml:space="preserve"><value>Mantenir en marxa i tancar</value></data>
+  <data name="UI_Stopped" xml:space="preserve"><value>Aturat</value></data>
+  <data name="UI_Calendar" xml:space="preserve"><value>Calendari mensual</value></data>
+  <data name="UI_Saving" xml:space="preserve"><value>Desant…</value></data>
+<data name="Validation_InvalidDate" xml:space="preserve"><value>La data no és vàlida</value></data>
 </root>

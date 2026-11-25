@@ -9,7 +9,7 @@
 @inject UiEventService Events
 
 <div class="page">
-    <header class="page-header"><div><h1>@L.GetString("Page_Settings_Title")</h1><p>@L.GetString("Page_Settings_Subtitle")</p></div><BbButton OnClick="SaveAsync" Disabled="Busy">@L.GetString("Button_Save")</BbButton></header>
+    <header class="page-header settings-header"><div><h1>@L.GetString("Page_Settings_Title")</h1><p>@L.GetString("Page_Settings_Subtitle")</p></div><div>@if (IsDirty) { <span role="status">@L.GetString("UI_Unsaved")</span> }<BbButton OnClick="SaveAsync" Disabled="@(Busy || Settings is null || !IsDirty)">@L.GetString(Busy ? "UI_Saving" : "Button_Save")</BbButton></div></header>
     @if (!string.IsNullOrWhiteSpace(Message)) { <BbAlert Class="settings-feedback"><BbAlertDescription><span role="status">@Message</span></BbAlertDescription></BbAlert> }
     @if (Settings is null) { <div class="empty-state">…</div> }
     else
@@ -29,7 +29,7 @@
             </section>
             <section class="card"><h2>@L.GetString("Section_WorkdaySettings")</h2>
                 <div class="setting-line"><span><strong>@L.GetString("Label_WorkdayDuration")</strong><small>@L.GetString("Description_WorkdayDuration")</small></span><div class="inline-fields"><input type="number" min="0" max="23" aria-label="@L.GetString("Unit_Hours")" @bind="WorkdayHours" style="width:65px" /><span>@L.GetString("Unit_Hours")</span><input type="number" min="0" max="59" aria-label="@L.GetString("Unit_Minutes")" @bind="WorkdayMinutes" style="width:65px" /><span>@L.GetString("Unit_Minutes")</span></div></div>
-                <div class="setting-line"><span><strong>@L.GetString("Label_DefaultWorkingDays")</strong><small>@L.GetString("Description_DefaultWorkingDays")</small></span><div class="day-pills">@for (int i = 0; i < 7; i++) { int index = i; <label><input type="checkbox" checked="@DaySelected(index)" @onchange="args => ChangeDay(index, args)" />@L.GetString(DayKeys[index])</label> }</div></div>
+                <div class="setting-line"><span><strong>@L.GetString("Label_DefaultWorkingDays")</strong><small>@L.GetString("Description_DefaultWorkingDays")</small></span><div class="day-pills">@for (int i = 0; i < 7; i++) { int index = i; <AppCheckbox Checked="@DaySelected(index)" CheckedChanged="selected => ChangeDay(index, selected)" Label="@L.GetString(DayKeys[index])" /> }</div></div>
             </section>
             <section class="card"><h2>@L.GetString("Settings_Section_KeyboardShortcuts")</h2><div class="setting-line"><span><strong>@L.GetString("Label_GlobalHotkey")</strong><small>@L.GetString("Description_GlobalHotkey")</small></span><BbInput @bind-Value="HotkeyText" Placeholder="Control+Alt+A" AriaLabel="@L.GetString("Label_GlobalHotkey")" /></div></section>
             <section class="card"><h2>@L.GetString("Settings_Section_DataRetention")</h2>
@@ -50,6 +50,9 @@
 
 @code {
     private bool Busy;
+    private string SavedState = string.Empty;
+    private string CurrentState => System.Text.Json.JsonSerializer.Serialize(new { Settings, LanguageChoice, HotkeyText, WorkdayHours, WorkdayMinutes });
+    private bool IsDirty => Settings is not null && CurrentState != SavedState;
     private AppSettings? Settings;
     private string LanguageChoice = "system";
     private string HotkeyText = string.Empty;
@@ -70,9 +73,10 @@
         HotkeyText = Settings.GlobalHotkey ?? Hotkey.GetDefaultHotkey();
         WorkdayHours = (int)Settings.WorkdayTotalTime.TotalHours;
         WorkdayMinutes = Settings.WorkdayTotalTime.Minutes;
+        SavedState = CurrentState;
     }
     private bool DaySelected(int index) => Settings is not null && (Settings.DefaultWorkingDaysMask & (1 << index)) != 0;
-    private void ChangeDay(int index, ChangeEventArgs args) { if (Settings is null) { return; } if (args.Value is bool selected && selected) { Settings.DefaultWorkingDaysMask |= 1 << index; } else { Settings.DefaultWorkingDaysMask &= ~(1 << index); } }
+    private void ChangeDay(int index, bool selected) { if (Settings is null) { return; } if (selected) { Settings.DefaultWorkingDaysMask |= 1 << index; } else { Settings.DefaultWorkingDaysMask &= ~(1 << index); } }
     private async Task SaveAsync()
     {
         if (Busy) { return; }
@@ -100,6 +104,7 @@
         ThemeService.ApplyTheme(Settings.Theme);
         L.SetCulture(Settings.Language);
         Events.PublishDataChanged();
+        SavedState = CurrentState;
         Message = L.GetString("Settings_Saved");
     }
     private async Task PreviewPurgeAsync()

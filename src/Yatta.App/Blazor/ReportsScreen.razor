@@ -51,10 +51,10 @@
     {
         <section class="card report-days"><h2>@L.GetString("Today_DayType")</h2>
             <div class="report-day-counts">
-                <div><span>@L.GetString("Today_DayType_WorkDay")</span><strong>@(DayCount(DayType.WorkDay) + DayCount(DayType.IntensiveDay))</strong></div>
-                <div><span>@L.GetString("Today_DayType_Holiday")</span><strong>@DayCount(DayType.Holiday)</strong></div>
-                <div><span>@L.GetString("Today_DayType_Vacation")</span><strong>@DayCount(DayType.Vacation)</strong></div>
-                <div><span>@L.GetString("Today_DayType_FreeChoice")</span><strong>@DayCount(DayType.FreeChoice)</strong></div>
+                <div><DayTypeBadge Type="DayType.WorkDay" /><strong>@(DayCount(DayType.WorkDay) + DayCount(DayType.IntensiveDay))</strong></div>
+                <div><DayTypeBadge Type="DayType.Holiday" /><strong>@DayCount(DayType.Holiday)</strong></div>
+                <div><DayTypeBadge Type="DayType.Vacation" /><strong>@DayCount(DayType.Vacation)</strong></div>
+                <div><DayTypeBadge Type="DayType.FreeChoice" /><strong>@DayCount(DayType.FreeChoice)</strong></div>
             </div>
         </section>
     }
@@ -69,11 +69,24 @@
         </section>
     }
 
+    @if (Period == "month")
+    {
+        <MonthCalendar Days="Daily" Selected="DetailDate" SelectedChanged="SelectDayAsync" />
+        @if (Detail is not null)
+        {
+            <section class="card calendar-detail">
+                <div class="section-title"><h2>@Detail.Date.ToString("D")</h2><DayTypeBadge Type="Detail.DayType" /><BbButton OnClick="OpenDetailConfig" Variant="ButtonVariant.Outline">@L.GetString("Button_Configure")</BbButton></div>
+                <p>@L.GetString("Dashboard_WorkedTime"): @UiFormat.Duration(Detail.WorkedDuration) / @UiFormat.Duration(Detail.TargetDuration)</p>
+                @if (Detail.Records.Count == 0) { <p>@L.GetString("Empty_NoRecords")</p> }
+                @foreach (TimeRecord record in Detail.Records) { <RecordRow Record="record" Activity="ActivityLookup.FirstOrDefault(a => a.Id == record.ActivityId)" /> }
+            </section>
+        }
+    }
     @if (Period == "day" && Day is not null)
     {
-        <div class="section-title"><h2>@L.GetString("Dashboard_Timeline")</h2><span>@L.GetString($"Today_DayType_{Day.DayType}")</span></div>
+        <div class="section-title"><h2>@L.GetString("Dashboard_Timeline")</h2><DayTypeBadge Type="Day.DayType" /></div>
         @if (Day.Records.Count == 0) { <div class="empty-state">@L.GetString("Empty_NoRecords")</div> }
-        else { <div class="record-list">@foreach (TimeRecord record in Day.Records) { <div class="record-row"><span class="color-dot"></span><strong>@ActivityName(record.ActivityId)</strong><time>@record.StartTime.ToString("HH:mm") – @(record.EndTime?.ToString("HH:mm") ?? "···")</time><strong>@UiFormat.Duration(UiFormat.Elapsed(record, DateTime.Now))</strong></div> }</div> }
+        else { <div class="record-list">@foreach (TimeRecord record in Day.Records) { <RecordRow Record="record" Activity="ActivityLookup.FirstOrDefault(a => a.Id == record.ActivityId)" /> }</div> }
     }
     else if (Daily.Count > 0)
     {
@@ -90,10 +103,10 @@
 
 @if (ConfiguringDay)
 {
-    <AppDialog Title="@L.GetString("Dialog_ConfigureDay_Title")" OnClose="CloseDayConfig">
+    <AppDialog Title="@L.GetString("Dialog_ConfigureDay_Title")" OnClose="CloseDayConfig" Busy="SavingDay">
         @if (!string.IsNullOrEmpty(DayError)) { <BbAlert Variant="AlertVariant.Danger"><BbAlertDescription>@DayError</BbAlertDescription></BbAlert> }
         <div class="form-grid"><div class="field span-2"><label>@L.GetString("Label_DayType")</label><select aria-label="@L.GetString("Label_DayType")" @bind="SelectedDayType">@foreach (DayType type in Enum.GetValues<DayType>()) { <option value="@type">@L.GetString("Today_DayType_" + type)</option> }</select></div><div class="field"><label>@L.GetString("Unit_Hours")</label><input type="number" min="0" max="24" aria-label="@L.GetString("Unit_Hours")" @bind="TargetHours" /></div><div class="field"><label>@L.GetString("Unit_Minutes")</label><input type="number" min="0" max="59" aria-label="@L.GetString("Unit_Minutes")" @bind="TargetMinutes" /></div></div>
-        <div class="dialog-actions"><BbButton OnClick="CloseDayConfig" Variant="ButtonVariant.Outline">@L.GetString("Button_Cancel")</BbButton><BbButton OnClick="SaveDayConfigAsync">@L.GetString("Button_Save")</BbButton></div>
+        <div class="dialog-actions"><BbButton OnClick="CloseDayConfig" Variant="ButtonVariant.Outline">@L.GetString("Button_Cancel")</BbButton><BbButton OnClick="SaveDayConfigAsync" Disabled="SavingDay">@L.GetString("Button_Save")</BbButton></div>
     </AppDialog>
 }
 @if (ConfiguringQuota)
@@ -107,6 +120,34 @@
 @code {
     [Parameter] public string? Period { get; set; }
     private int _loadVersion;
+    private int _detailVersion;
+    private DayReport? Detail;
+    private DateOnly DetailDate;
+    private DateOnly ConfigDate;
+    private bool SavingDay;
+    private async Task SelectDayAsync(DateOnly date)
+    {
+        int version = ++_detailVersion;
+        DetailDate = date;
+        Detail = null;
+        try
+        {
+            using IServiceScope scope = Scopes.CreateScope();
+            DayReport report = await scope.ServiceProvider.GetRequiredService<IDashboardService>().GetDayReportAsync(date);
+            if (version == _detailVersion) { Detail = report; }
+        }
+        catch { if (version == _detailVersion) { LoadError = L.GetString("UI_OperationFailed"); } }
+    }
+    private void OpenDetailConfig()
+    {
+        if (Detail is null) { return; }
+        ConfigDate = Detail.Date;
+        DayError = string.Empty;
+        SelectedDayType = Detail.DayType;
+        TargetHours = (int)Detail.TargetDuration.TotalHours;
+        TargetMinutes = Detail.TargetDuration.Minutes;
+        ConfiguringDay = true;
+    }
     private bool Loading = true;
     private string LoadError = string.Empty;
     private DateOnly Anchor = DateOnly.FromDateTime(DateTime.Today);
@@ -152,6 +193,7 @@
     private async Task LoadAsync()
     {
         int version = ++_loadVersion;
+        ++_detailVersion;
         Loading = true;
         LoadError = string.Empty;
         try
@@ -176,6 +218,8 @@
             Summary = summary;
             Daily = summary?.DailyBreakdown ?? [];
             Quota = quota;
+            if (period == "month") { await SelectDayAsync(DetailDate.Year == anchor.Year && DetailDate.Month == anchor.Month ? DetailDate : anchor); }
+            else { ++_detailVersion; Detail = null; }
         }
         catch
         {
@@ -194,9 +238,23 @@
     private async Task Next() { Anchor = Period switch { "week" => Anchor.AddDays(7), "month" => Anchor.AddMonths(1), "year" => Anchor.AddYears(1), _ => Anchor.AddDays(1) }; await LoadAsync(); }
     private async Task ResetDate() { Anchor = DateOnly.FromDateTime(DateTime.Today); await LoadAsync(); }
     private async Task OnDateChanged(ChangeEventArgs args) { if (DateOnly.TryParse(args.Value?.ToString(), out DateOnly selected)) { Anchor = selected; await LoadAsync(); } }
-    private void OpenDayConfig() { DayError = string.Empty; SelectedDayType = Day?.DayType ?? DayType.WorkDay; TargetHours = (int)(Day?.TargetDuration.TotalHours ?? 8); TargetMinutes = Day?.TargetDuration.Minutes ?? 0; ConfiguringDay = true; }
+    private void OpenDayConfig() { ConfigDate = Anchor; DayError = string.Empty; SelectedDayType = Day?.DayType ?? DayType.WorkDay; TargetHours = (int)(Day?.TargetDuration.TotalHours ?? 8); TargetMinutes = Day?.TargetDuration.Minutes ?? 0; ConfiguringDay = true; }
     private void CloseDayConfig() => ConfiguringDay = false;
-    private async Task SaveDayConfigAsync() { if (!UiFormat.IsValidDayTarget(TargetHours, TargetMinutes)) { DayError = L.GetString("Validation_TargetDurationInvalid"); return; } using IServiceScope scope = Scopes.CreateScope(); await scope.ServiceProvider.GetRequiredService<IWorkdayConfigService>().SetConfigurationAsync(Anchor, SelectedDayType, TimeSpan.FromMinutes(Math.Max(0, TargetHours * 60 + TargetMinutes))); ConfiguringDay = false; await LoadAsync(); Events.PublishDataChanged(); }
+    private async Task SaveDayConfigAsync()
+    {
+        if (SavingDay) { return; }
+        if (!UiFormat.IsValidDayTarget(TargetHours, TargetMinutes)) { DayError = L.GetString("Validation_TargetDurationInvalid"); return; }
+        SavingDay = true;
+        try
+        {
+            using IServiceScope scope = Scopes.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IWorkdayConfigService>().SetConfigurationAsync(ConfigDate, SelectedDayType, TimeSpan.FromMinutes(TargetHours * 60 + TargetMinutes));
+            ConfiguringDay = false;
+            Events.PublishDataChanged();
+        }
+        catch { DayError = L.GetString("UI_OperationFailed"); }
+        finally { SavingDay = false; }
+    }
     private void OpenQuota() { VacationDays = Quota?.VacationDays ?? 0; FreeChoiceDays = Quota?.FreeChoiceDays ?? 0; IntensiveDays = Quota?.IntensiveDays ?? 0; ConfiguringQuota = true; }
     private void CloseQuota() => ConfiguringQuota = false;
     private async Task SaveQuotaAsync() { using IServiceScope scope = Scopes.CreateScope(); Quota = await scope.ServiceProvider.GetRequiredService<IAnnualQuotaRepository>().SaveAsync(new AnnualQuota { Id = Quota?.Id ?? Guid.NewGuid(), Year = Anchor.Year, VacationDays = Math.Max(0, VacationDays), FreeChoiceDays = Math.Max(0, FreeChoiceDays), IntensiveDays = Math.Max(0, IntensiveDays) }); ConfiguringQuota = false; Events.PublishDataChanged(); }

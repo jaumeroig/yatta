@@ -7,8 +7,8 @@
 
 <div class="page">
     <header class="page-header"><div><h1>@L.GetString("Nav_Activities")</h1><p>@L.GetString("Page_Activities_Subtitle")</p></div><BbButton OnClick="Create"><LucideIcon Name="plus" Size="16" aria-hidden="true" focusable="false" /> @L.GetString("Button_NewActivity")</BbButton></header>
-    <div class="toolbar"><div class="field" style="min-width:240px;flex:1"><label for="activity-search">@L.GetString("Placeholder_Search")</label><input id="activity-search" placeholder="@L.GetString("Filter_SearchByName")" @bind="Search" @bind:event="oninput" /></div><label class="inline-fields"><input type="checkbox" @bind="ShowArchived" /> @L.GetString("Filter_ShowArchived")</label></div>
-    @if (Filtered.Count == 0) { <div class="empty-state">@L.GetString("Empty_NoActivities")</div> }
+    <div class="toolbar"><div class="field" style="min-width:240px;flex:1"><label for="activity-search">@L.GetString("Placeholder_Search")</label><input id="activity-search" placeholder="@L.GetString("Filter_SearchByName")" @bind="Search" @bind:event="oninput" /></div><AppCheckbox @bind-Checked="ShowArchived" Label="@L.GetString("Filter_ShowArchived")" /></div>
+    @if (Filtered.Count == 0) { <div class="empty-state">@L.GetString(Activities.Count == 0 ? "Empty_NoActivities" : "UI_NoMatches")<div class="action-row"><BbButton OnClick="Create">@L.GetString("Button_NewActivity")</BbButton>@if (Activities.Count > 0) { <BbButton OnClick="() => { Search = string.Empty; ShowArchived = true; }" Variant="ButtonVariant.Outline">@L.GetString("Button_ClearFilters")</BbButton> }</div></div> }
     else
     {
         <div class="activity-grid">
@@ -16,7 +16,7 @@
             {
                 <button class="card activity-tile" @onclick="() => Edit(activity)">
                     <span class="color-dot" style="background:@activity.Color;display:block;width:18px;height:18px"></span>
-                    <strong>@activity.Name</strong>
+                    <strong>@activity.Name</strong><small>@activity.JiraCode</small>
                     <small>@(activity.Active ? L.GetString("Status_Active") : L.GetString("Status_Inactive")) · @L.GetString("Stat_Entries", RecordCount(activity.Id))</small>
                     <div class="setting-line"><span>@L.GetString("Label_TotalTime")</span><strong>@UiFormat.Duration(TotalTime(activity.Id))</strong></div>
                 </button>
@@ -32,7 +32,7 @@
             <div class="field span-2"><label for="activity-name">@L.GetString("Label_ActivityName")</label><BbInput Id="activity-name" @bind-Value="Name" /></div>
             <div class="field"><label for="activity-jira">@L.GetString("Label_JiraCode")</label><BbInput Id="activity-jira" @bind-Value="JiraCode" /></div>
             <div class="field"><label for="activity-color">@L.GetString("Label_Color")</label><input id="activity-color" type="color" @bind="Color" /></div>
-            <div class="field span-2"><label><input type="checkbox" @bind="Active" /> @L.GetString("CheckBox_ActivityActive")</label></div>
+            <div class="field span-2"><AppCheckbox @bind-Checked="Active" Label="@L.GetString("CheckBox_ActivityActive")" /></div>
         </div>
         @if (EditingId != Guid.Empty)
         {
@@ -75,7 +75,7 @@
     private string Color = "#0967d2";
     private bool Active = true;
     private string Error = string.Empty;
-    private List<Activity> Filtered => Activities.Where(a => (ShowArchived || a.Active) && (string.IsNullOrWhiteSpace(Search) || a.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase) || (a.JiraCode?.Contains(Search, StringComparison.CurrentCultureIgnoreCase) ?? false))).OrderBy(a => a.Name).ToList();
+    private List<Activity> Filtered => Activities.Where(a => (ShowArchived || a.Active) && (string.IsNullOrWhiteSpace(Search) || (a.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase) || (a.JiraCode?.Contains(Search, StringComparison.CurrentCultureIgnoreCase) ?? false)))).OrderBy(a => a.Name).ToList();
 
     protected override async Task OnInitializedAsync() { Events.DataChanged += OnDataChanged; await LoadAsync(); }
     private async Task LoadAsync()

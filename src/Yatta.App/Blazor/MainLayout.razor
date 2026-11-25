@@ -29,8 +29,8 @@
         <AppDialog Title="@Localization.GetString("Dialog_CloseApp_Title")" OnClose="() => AnswerClose(CloseDecision.Cancel)"><p>@Localization.GetString("Dialog_CloseApp_Message")</p>
             <div class="dialog-actions">
                 <BbButton OnClick="() => AnswerClose(CloseDecision.Cancel)" Variant="ButtonVariant.Outline">@Localization.GetString("Button_Cancel")</BbButton>
-                <BbButton OnClick="() => AnswerClose(CloseDecision.KeepRunningAndClose)" Variant="ButtonVariant.Outline">@Localization.GetString("Button_No")</BbButton>
-                <BbButton OnClick="() => AnswerClose(CloseDecision.StopAndClose)">@Localization.GetString("Button_Yes")</BbButton>
+                <BbButton OnClick="() => AnswerClose(CloseDecision.KeepRunningAndClose)" Variant="ButtonVariant.Outline">@Localization.GetString("UI_KeepClose")</BbButton>
+                <BbButton OnClick="() => AnswerClose(CloseDecision.StopAndClose)">@Localization.GetString("UI_StopClose")</BbButton>
             </div>
         </AppDialog>
     }

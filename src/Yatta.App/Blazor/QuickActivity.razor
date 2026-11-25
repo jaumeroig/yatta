@@ -9,8 +9,8 @@
 <div class="quick-panel @UiFormat.ThemeClass(ThemeService)" lang="@L.GetCurrentCulture()">
     <span class="eyebrow">Yatta</span><h1>@L.GetString(Active is null ? "Dialog_StartActivity_Title" : "Dialog_ChangeActivity_Title")</h1>
     <p class="muted">@(Active is null ? L.GetString("Tray_NoActivity") : ActivityName(Active.ActivityId))</p>
-    <div class="field"><label for="quick-activity">@L.GetString("Label_Activity")</label><select id="quick-activity" @bind="ActivityId"><option value="00000000-0000-0000-0000-000000000000">@L.GetString("Placeholder_SelectActivity")</option>@foreach (Activity item in Activities.Where(a => a.Active).OrderBy(a => a.Name)) { <option value="@item.Id">@item.Name</option> }</select></div>
-    <div class="field"><label><input type="checkbox" @bind="Telework" /> @L.GetString("Location_Telework")</label></div>
+    <div class="field"><ActivityPicker Activities="Activities" @bind-Value="ActivityId" ActiveOnly="true" AllowClear="false" /></div>
+    <div class="field"><AppCheckbox @bind-Checked="Telework" Label="@L.GetString("Location_Telework")" /></div>
     <div class="field"><label for="quick-notes">@L.GetString("Label_Notes")</label><textarea id="quick-notes" @bind="Notes"></textarea></div>
     @if (!string.IsNullOrEmpty(Error)) { <BbAlert Variant="AlertVariant.Danger"><BbAlertDescription>@Error</BbAlertDescription></BbAlert> }
     <div class="action-row"><BbButton OnClick="SaveAsync" Disabled="Busy"><LucideIcon Name="@(Active is null ? "play" : "arrow-right-left")" Size="16" aria-hidden="true" focusable="false" />@(Active is null ? L.GetString("Button_Start") : L.GetString("Button_Change"))</BbButton></div>

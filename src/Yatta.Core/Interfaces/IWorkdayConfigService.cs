@@ -7,6 +7,13 @@ using Yatta.Core.Models;
 /// </summary>
 public interface IWorkdayConfigService
 {
+    /// <summary>Gets effective configurations for every date in an inclusive range.</summary>
+    /// <param name="startDate">The first date.</param>
+    /// <param name="endDate">The last date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Effective configurations keyed by date.</returns>
+    Task<Dictionary<DateOnly, Workday>> GetEffectiveConfigurationsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets the effective workday configuration for a specific date.
     /// If no specific configuration exists, returns a default configuration

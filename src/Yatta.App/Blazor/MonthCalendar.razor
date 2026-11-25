@@ -1,0 +1,27 @@
+@namespace Yatta.App.Blazor
+@inject ILocalizationService L
+<section class="card month-calendar" aria-label="@L.GetString("UI_Calendar")">
+    <h2>@L.GetString("UI_Calendar")</h2>
+    <div class="calendar-legend">@foreach (DayType type in Enum.GetValues<DayType>()) { <DayTypeBadge Type="type" /> }</div>
+    <div class="calendar-grid">
+        @for (int i = 0; i < 7; i++) { <strong class="calendar-weekday">@CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames[(i + 1) % 7]</strong> }
+        @if (Days.Count > 0)
+        {
+            @for (int i = 0; i < ((int)Days[0].Date.DayOfWeek + 6) % 7; i++) { <span aria-hidden="true"></span> }
+            @foreach (DailyHoursSummary day in Days)
+            {
+                <button type="button" class="calendar-day @(day.Date == DateOnly.FromDateTime(DateTime.Today) ? "is-today" : null) @(day.Date == Selected ? "is-selected" : null)" aria-pressed="@(day.Date == Selected)" aria-label="@(day.Date.ToString("D") + ": " + L.GetString("Today_DayType_" + day.DayType) + ", " + UiFormat.Duration(TimeSpan.FromHours(day.TotalHours)) + " / " + UiFormat.Duration(day.TargetDuration))" @onclick="() => SelectedChanged.InvokeAsync(day.Date)">
+                    <strong>@day.Date.Day</strong><DayTypeBadge Type="day.DayType" /><small>@UiFormat.Duration(TimeSpan.FromHours(day.TotalHours))<br />/ @UiFormat.Duration(day.TargetDuration)</small>
+                </button>
+            }
+        }
+    </div>
+</section>
+@code {
+    /// <summary>Gets or sets the complete month breakdown.</summary>
+    [Parameter] public IReadOnlyList<DailyHoursSummary> Days { get; set; } = [];
+    /// <summary>Gets or sets the selected date.</summary>
+    [Parameter] public DateOnly Selected { get; set; }
+    /// <summary>Gets or sets the date selection callback.</summary>
+    [Parameter] public EventCallback<DateOnly> SelectedChanged { get; set; }
+}

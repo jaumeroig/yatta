@@ -1,0 +1,7 @@
+@namespace Yatta.App.Blazor
+@inject ILocalizationService L
+<span class="day-badge day-@Type">@L.GetString("Today_DayType_" + Type)</span>
+@code {
+    /// <summary>Gets or sets the effective day type.</summary>
+    [Parameter] public DayType Type { get; set; }
+}

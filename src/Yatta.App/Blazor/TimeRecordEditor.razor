@@ -4,26 +4,20 @@
 
 <AppDialog Title="@(Record.Id == Guid.Empty ? L.GetString("Dialog_NewRecord_Title") : L.GetString("Dialog_EditRecord_Title"))" OnClose="CancelAsync" Busy="Busy">
         <div class="form-grid">
-            <div class="field span-2"><label for="activity">@L.GetString("Label_Activity")</label>
-                <select id="activity" @bind="ActivityId">
-                    <option value="00000000-0000-0000-0000-000000000000">@L.GetString("Placeholder_SelectActivity")</option>
-                    @foreach (Activity activity in Activities.OrderBy(a => a.Name))
-                    {
-                        <option value="@activity.Id">@activity.Name</option>
-                    }
-                </select>
+            <div class="field span-2" tabindex="-1" @ref="ActivityField" aria-describedby="record-error"><ActivityPicker Activities="Activities" @bind-Value="ActivityId" ActiveOnly="false" AllowClear="false" />
             </div>
-            <div class="field"><label for="date">@L.GetString("Label_Date")</label><input id="date" type="date" value="@DateText" @onchange="e => DateText = e.Value?.ToString() ?? string.Empty" /></div>
-            <div class="field"><label for="start">@L.GetString("Label_StartTime")</label><input id="start" type="time" value="@StartText" @onchange="e => StartText = e.Value?.ToString() ?? string.Empty" /></div>
-            <div class="field"><label for="end">@L.GetString("Label_EndTime")</label><input id="end" type="time" value="@EndText" @onchange="e => EndText = e.Value?.ToString() ?? string.Empty" /></div>
-            <div class="field"><label><input type="checkbox" @bind="Telework" /> @L.GetString("Location_Telework")</label></div>
+            <div class="field"><label for="date">@L.GetString("Label_Date")</label><input @ref="DateField" aria-invalid="@(ErrorField == "date")" aria-describedby="date-error" id="date" type="date" value="@DateText" @onchange="e => DateText = e.Value?.ToString() ?? string.Empty" />@if (ErrorField == "date") { <small id="date-error" class="error-text">@Error</small> }</div>
+            <div class="field"><label for="start">@L.GetString("Label_StartTime")</label><input @ref="StartField" aria-invalid="@(ErrorField == "start")" aria-describedby="start-error" id="start" type="time" value="@StartText" @onchange="e => StartText = e.Value?.ToString() ?? string.Empty" />@if (ErrorField == "start") { <small id="start-error" class="error-text">@Error</small> }</div>
+            <div class="field"><label for="end">@L.GetString("Label_EndTime")</label><input @ref="EndField" aria-invalid="@(ErrorField == "end")" aria-describedby="end-error" id="end" type="time" value="@EndText" @onchange="e => EndText = e.Value?.ToString() ?? string.Empty" />@if (ErrorField == "end") { <small id="end-error" class="error-text">@Error</small> }</div>
+            <div class="field"><AppCheckbox @bind-Checked="Telework" Label="@L.GetString("Location_Telework")" /></div>
             <div class="field span-2"><label for="notes">@L.GetString("Label_Notes")</label><textarea id="notes" @bind="Notes"></textarea></div>
-            <div class="field span-2"><label for="link">@L.GetString("Label_Link")</label><BbInput Id="link" Type="InputType.Url" @bind-Value="Link" /></div>
+            <div class="field span-2"><label for="link">@L.GetString("Label_Link")</label><input id="link" @ref="LinkField" type="url" @bind="Link" aria-invalid="@(ErrorField == "link")" aria-describedby="link-error" />@if (ErrorField == "link") { <small id="link-error" class="error-text">@Error</small> }@if (ErrorField == "link") { <small id="link-error" class="error-text">@Error</small> }</div>
         </div>
-        @if (!string.IsNullOrEmpty(Error)) { <BbAlert Variant="AlertVariant.Danger"><BbAlertDescription>@Error</BbAlertDescription></BbAlert> }
+        @if (TimeOnly.TryParse(StartText, out TimeOnly previewStart) && TimeOnly.TryParse(EndText, out TimeOnly previewEnd) && previewEnd > previewStart) { <p>@L.GetString("Label_TotalTime"): @UiFormat.Duration(previewEnd - previewStart)</p> }
+        @if (!string.IsNullOrEmpty(Error)) { <div id="record-error" role="alert"><BbAlert Variant="AlertVariant.Danger"><BbAlertDescription>@Error</BbAlertDescription></BbAlert></div> }
         <div class="dialog-actions">
             <BbButton OnClick="CancelAsync" Variant="ButtonVariant.Outline">@L.GetString("Button_Cancel")</BbButton>
-            <BbButton OnClick="SaveAsync" Disabled="Busy">@L.GetString("Button_Save")</BbButton>
+            <BbButton OnClick="SaveAsync" Disabled="Busy">@L.GetString(Busy ? "UI_Saving" : "Button_Save")</BbButton>
         </div>
     </AppDialog>
 
@@ -42,6 +36,15 @@
     private bool Telework;
     private bool Busy;
     private string Error = string.Empty;
+    private string ErrorField = string.Empty;
+    private ElementReference ActivityField, DateField, StartField, EndField, LinkField;
+    private async Task SetErrorAsync(string field, string key)
+    {
+        ErrorField = field;
+        Error = L.GetString(key);
+        ElementReference target = field switch { "date" => DateField, "start" => StartField, "end" => EndField, "link" => LinkField, _ => ActivityField };
+        await target.FocusAsync();
+    }
 
     protected override void OnInitialized()
     {
@@ -59,15 +62,14 @@
         if (Busy) { return; }
         Busy = true;
         Error = string.Empty;
+        ErrorField = string.Empty;
         try
         {
-            if (!DateOnly.TryParseExact(DateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date) ||
-                !TimeOnly.TryParse(StartText, out _) ||
-                (!string.IsNullOrWhiteSpace(EndText) && !TimeOnly.TryParse(EndText, out _)))
-            {
-                Error = L.GetString("Validation_InvalidStartTime");
-                return;
-            }
+            if (ActivityId == Guid.Empty) { await SetErrorAsync("activity", "Validation_ActivityRequired"); return; }
+            if (!DateOnly.TryParseExact(DateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date)) { await SetErrorAsync("date", "Validation_InvalidDate"); return; }
+            if (!TimeOnly.TryParse(StartText, out TimeOnly start)) { await SetErrorAsync("start", "Validation_InvalidStartTime"); return; }
+            if (!string.IsNullOrWhiteSpace(EndText) && (!TimeOnly.TryParse(EndText, out TimeOnly end) || end <= start)) { await SetErrorAsync("end", "Validation_EndTimeAfterStartTime"); return; }
+            if (!string.IsNullOrWhiteSpace(Link) && !Yatta.Core.Helpers.TimeRecordLinkHelper.IsValid(Link)) { await SetErrorAsync("link", "Validation_InvalidRecordLink"); return; }
 
             await Entries.SaveAsync(new TimeRecord
             {

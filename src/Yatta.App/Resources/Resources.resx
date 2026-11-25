@@ -1139,4 +1139,18 @@
   <data name="Blueprint_Toast_Close" xml:space="preserve">
     <value>Cerrar</value>
   </data>
+  <data name="UI_NoMatches" xml:space="preserve"><value>No hay coincidencias</value></data>
+  <data name="UI_RecentFirst" xml:space="preserve"><value>Actividades recientes primero</value></data>
+  <data name="UI_InProgress" xml:space="preserve"><value>En curso</value></data>
+  <data name="UI_TargetReached" xml:space="preserve"><value>Objetivo alcanzado</value></data>
+  <data name="UI_Unsaved" xml:space="preserve"><value>Cambios pendientes de guardar</value></data>
+  <data name="UI_Week" xml:space="preserve"><value>Esta semana</value></data>
+  <data name="UI_Month" xml:space="preserve"><value>Este mes</value></data>
+  <data name="UI_InvalidRange" xml:space="preserve"><value>La fecha final debe ser igual o posterior a la inicial</value></data>
+  <data name="UI_StopClose" xml:space="preserve"><value>Detener y cerrar</value></data>
+  <data name="UI_KeepClose" xml:space="preserve"><value>Mantener en marcha y cerrar</value></data>
+  <data name="UI_Stopped" xml:space="preserve"><value>Detenido</value></data>
+  <data name="UI_Calendar" xml:space="preserve"><value>Calendario mensual</value></data>
+  <data name="UI_Saving" xml:space="preserve"><value>Guardando…</value></data>
+<data name="Validation_InvalidDate" xml:space="preserve"><value>La fecha no es válida</value></data>
 </root>

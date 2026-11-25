@@ -1,0 +1,19 @@
+@namespace Yatta.App.Blazor
+@inject ILocalizationService L
+<div class="record-row">
+    <span class="color-dot" style="background:@(Activity?.Color ?? "#74859a")"></span>
+    <span><strong>@(Activity?.Name ?? L.GetString("Activity_Unknown"))</strong><small>@if (!string.IsNullOrWhiteSpace(Activity?.JiraCode)) { <text>@Activity.JiraCode · </text> }@L.GetString(Record.Telework ? "Location_Telework" : "Location_Office")</small>@if (!string.IsNullOrWhiteSpace(Record.Notes)) { <small>@Record.Notes</small> }
+    @if (Yatta.Core.Helpers.TimeRecordLinkHelper.IsValid(Record.Link)) { <a href="@Record.Link" target="_blank" rel="noopener noreferrer">@L.GetString("Label_Link")</a> }</span>
+    <time>@Record.StartTime.ToString("HH:mm") – @(Record.EndTime?.ToString("HH:mm") ?? L.GetString("UI_InProgress"))<br />@UiFormat.Duration(UiFormat.Elapsed(Record, Now))</time>
+    @if (Actions is not null) { <span class="inline-fields">@Actions</span> }
+</div>
+@code {
+    /// <summary>Gets or sets the time record.</summary>
+    [Parameter, EditorRequired] public TimeRecord Record { get; set; } = new();
+    /// <summary>Gets or sets the associated activity.</summary>
+    [Parameter] public Activity? Activity { get; set; }
+    /// <summary>Gets or sets the clock value.</summary>
+    [Parameter] public DateTime Now { get; set; } = DateTime.Now;
+    /// <summary>Gets or sets optional record actions.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

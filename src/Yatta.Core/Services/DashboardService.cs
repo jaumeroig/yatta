@@ -89,13 +89,19 @@ public class DashboardService : IDashboardService
     {
         var records = (await _timeRecordRepository.GetByDateRangeAsync(startDate, endDate)).ToList();
         var activities = (await _activityRepository.GetAllAsync()).ToDictionary(a => a.Id);
-        var dayTypeCounts = await _workdayConfigService.GetDayTypeCountsAsync(startDate, endDate, cancellationToken);
 
-        // Calculate accumulated target by iterating each day
+        var dailyBreakdown = BuildDailyBreakdown(records, startDate, endDate);
+        Dictionary<DateOnly, Workday> configurations = await _workdayConfigService.GetEffectiveConfigurationsAsync(startDate, endDate, cancellationToken);
+
+        // Enrich every date, including dates without records.
         var totalTarget = TimeSpan.Zero;
         for (var d = startDate; d <= endDate; d = d.AddDays(1))
         {
-            totalTarget += await _workdayConfigService.GetTargetDurationAsync(d, cancellationToken);
+            DailyHoursSummary daily = dailyBreakdown[d.DayNumber - startDate.DayNumber];
+            Workday configuration = configurations[d];
+            daily.DayType = configuration.DayType;
+            daily.TargetDuration = configuration.DayType is DayType.WorkDay or DayType.IntensiveDay ? configuration.TargetDuration : TimeSpan.Zero;
+            totalTarget += daily.TargetDuration;
         }
 
         var totalHours = _timeCalculatorService.CalculateTotalHours(records);
@@ -108,7 +114,6 @@ public class DashboardService : IDashboardService
         var teleworkDuration = TimeSpan.FromHours(teleworkHours);
 
         // Build daily breakdown for chart
-        var dailyBreakdown = BuildDailyBreakdown(records, startDate, endDate);
         var activityBreakdown = BuildActivityBreakdown(records, activities);
 
         return new PeriodReport
@@ -122,7 +127,7 @@ public class DashboardService : IDashboardService
             TeleworkTime = teleworkDuration,
             TeleworkPercentage = teleworkPercentage,
             Activities = activityBreakdown,
-            DayTypeCounts = dayTypeCounts,
+            DayTypeCounts = configurations.Values.GroupBy(d => d.DayType).ToDictionary(g => g.Key, g => g.Count()),
             DailyBreakdown = dailyBreakdown
         };
     }

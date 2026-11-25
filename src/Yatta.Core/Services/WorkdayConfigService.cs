@@ -26,6 +26,28 @@ public class WorkdayConfigService : IWorkdayConfigService
     }
 
     /// <inheritdoc/>
+    public async Task<Dictionary<DateOnly, Workday>> GetEffectiveConfigurationsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(endDate, startDate);
+        Dictionary<DateOnly, Workday> overrides = (await _workdayRepository.GetByDateRangeAsync(startDate, endDate)).ToDictionary(d => d.Date);
+        AppSettings settings = await _settingsRepository.GetAsync();
+        Dictionary<DateOnly, Workday> result = [];
+        for (DateOnly date = startDate; ; date = date.AddDays(1))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            bool working = IsDefaultWorkingDay(date, settings.DefaultWorkingDaysMask);
+            result[date] = overrides.GetValueOrDefault(date) ?? new Workday
+            {
+                Date = date,
+                DayType = working ? DayType.WorkDay : DayType.NonWorkingDay,
+                TargetDuration = working ? settings.WorkdayTotalTime : TimeSpan.Zero
+            };
+            if (date == endDate) { break; }
+        }
+        return result;
+    }
+
+    /// <inheritdoc/>
     public async Task<Workday> GetEffectiveConfigurationAsync(DateOnly date, CancellationToken cancellationToken = default)
     {
         var workday = await _workdayRepository.GetByDateAsync(date);
