@@ -1151,4 +1151,18 @@
   <data name="UI_Calendar" xml:space="preserve"><value>Calendari mensual</value></data>
   <data name="UI_Saving" xml:space="preserve"><value>Desant…</value></data>
 <data name="Validation_InvalidDate" xml:space="preserve"><value>La data no és vàlida</value></data>
+  <data name="Schedule_Undo" xml:space="preserve"><value>Desfer ajust</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>Arrossega els trams o els extrems per ajustar l’horari en passos de 5 minuts. Fes clic per editar; selecciona un buit per afegir un registre.</value></data>
+  <data name="Schedule_Unrecorded" xml:space="preserve"><value>Sense registrar</value></data>
+  <data name="Schedule_Conflict" xml:space="preserve"><value>Els horaris han canviat. S’han recarregat les dades; torna-ho a provar.</value></data>
+  <data name="Schedule_InvalidRange" xml:space="preserve"><value>L’ajust ha de tenir una durada positiva, quedar dins del dia i no arribar al futur.</value></data>
+  <data name="Schedule_ActiveLocked" xml:space="preserve"><value>El tram en curs es pot editar des del formulari, però no arrossegar ni ajustar com a veí.</value></data>
+  <data name="Schedule_UseEditor" xml:space="preserve"><value>Fes clic al tram per editar o prem Supr per eliminar.</value></data>
+  <data name="Blueprint_Scheduler_TimeSlots" xml:space="preserve"><value>Franges horàries de la jornada</value></data>
+  <data name="Schedule_VisibleHours" xml:space="preserve"><value>Hores visibles a la línia temporal</value></data>
+  <data name="Schedule_VisibleFrom" xml:space="preserve"><value>Des de</value></data>
+  <data name="Schedule_VisibleTo" xml:space="preserve"><value>Fins a</value></data>
+  <data name="Schedule_InvalidVisibleHours" xml:space="preserve"><value>L’hora final de la línia temporal ha de ser posterior a la inicial.</value></data>
+  <data name="Schedule_ShowFullDay" xml:space="preserve"><value>Veure tot el dia</value></data>
+  <data name="Schedule_ShowConfiguredHours" xml:space="preserve"><value>Veure l’horari configurat</value></data>
 </root>

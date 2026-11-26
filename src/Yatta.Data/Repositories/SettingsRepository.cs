@@ -61,6 +61,8 @@ public class SettingsRepository : ISettingsRepository
             existingSettings.HistoricSortAscending = settings.HistoricSortAscending;
             existingSettings.KeepNotificationsVisible = settings.KeepNotificationsVisible;
             existingSettings.DefaultWorkingDaysMask = settings.DefaultWorkingDaysMask;
+            existingSettings.ScheduleStartHour = settings.ScheduleStartHour;
+            existingSettings.ScheduleEndHour = settings.ScheduleEndHour;
 
             dbContext.AppSettings.Update(existingSettings);
         }

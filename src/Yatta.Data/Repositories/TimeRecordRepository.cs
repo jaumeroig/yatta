@@ -1,6 +1,7 @@
 namespace Yatta.Data.Repositories;
 
 using Microsoft.EntityFrameworkCore;
+using Yatta.Core.Helpers;
 using Yatta.Core.Interfaces;
 using Yatta.Core.Models;
 
@@ -9,6 +10,24 @@ using Yatta.Core.Models;
 /// </summary>
 public class TimeRecordRepository : ITimeRecordRepository
 {
+    /// <inheritdoc/>
+    public async Task ApplyTimeChangesAsync(IReadOnlyList<TimeRangeChange> changes, DateTime now, bool preventFuture = true, CancellationToken cancellationToken = default)
+    {
+        if (changes.Count is < 1 or > 2) { throw new ArgumentException("Schedule_InvalidRange"); }
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        DateOnly date = changes[0].Date;
+        List<TimeRecord> records = await dbContext.TimeRecords.AsNoTracking().Where(r => r.Date == date).ToListAsync(cancellationToken);
+        DayScheduleRules.Validate(records, changes, now, preventFuture);
+        foreach (TimeRangeChange change in changes)
+        {
+            int affected = await dbContext.TimeRecords
+                .Where(r => r.Id == change.RecordId && r.Date == change.Date && r.StartTime == change.ExpectedStart && r.EndTime == change.ExpectedEnd)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.StartTime, change.Start).SetProperty(r => r.EndTime, (TimeOnly?)change.End), cancellationToken);
+            if (affected != 1) { throw new ArgumentException("Schedule_Conflict"); }
+        }
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     private readonly YattaDbContext dbContext;
 
     public TimeRecordRepository(YattaDbContext context)

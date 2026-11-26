@@ -7,6 +7,13 @@ using Yatta.Core.Models;
 /// </summary>
 public interface ITimeRecordRepository
 {
+    /// <summary>Applies one or two completed-record time adjustments atomically, checking expected values and overlaps.</summary>
+    /// <param name="changes">The proposed time-only updates.</param>
+    /// <param name="now">The current local time used to reject future adjustments.</param>
+    /// <param name="preventFuture">Whether to reject times in the future.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task ApplyTimeChangesAsync(IReadOnlyList<TimeRangeChange> changes, DateTime now, bool preventFuture = true, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets all time records.
     /// </summary>

@@ -207,3 +207,39 @@ button { cursor: pointer; }
 .setting-line > .checkbox-field { flex: 0 1 auto; }
 .day-pills .checkbox-field { gap: 7px; min-height: 36px; }
 .day-pills .checkbox-field > label { padding-block: 0; font-size: 12px; }
+
+/* Daily wall-clock schedule: a readable half-hour grid with five-minute editing. */
+.day-schedule { margin-top:22px; position:relative; }
+.schedule-heading { margin:0 0 8px; gap:12px; flex-wrap:wrap; }
+.schedule-help { font-size:12px; margin:0 0 14px; }
+.schedule-date { font-size:13px; font-weight:600; }
+.day-schedule [data-scheduler-scroll] { max-height:560px !important; background:var(--card); }
+.day-schedule [data-scheduler-scroll] h3 { background:var(--card); }
+.day-schedule .schedule-record { padding:0; color:var(--foreground); background:var(--card); border:1px solid var(--activity-color); border-inline-start:5px solid var(--activity-color); cursor:grab; }
+.schedule-record-active { cursor:pointer !important; border-style:dashed !important; }
+.day-schedule .schedule-record-fixed { cursor:pointer; }
+.schedule-event-content { display:flex; flex-direction:column; gap:2px; padding:6px 10px; width:100%; height:100%; position:relative; overflow:hidden; background:color-mix(in srgb,var(--activity-color) 14%,var(--card)); }
+.schedule-event-content strong { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.schedule-event-content > strong,.schedule-event-content > span:not(.schedule-handle) { flex:0 0 auto; line-height:1.3; }
+.schedule-record-short .schedule-event-content { padding:3px 8px; gap:1px; }
+.schedule-record-short .schedule-event-location,.schedule-record-compact [data-scheduler-event-time] { display:none; }
+.schedule-event-content > span:not(.schedule-handle) { font-size:11px; }
+.schedule-handle { position:absolute; inset-inline:0; height:7px; cursor:ns-resize; z-index:3; touch-action:none; }
+.schedule-handle-start { top:0; }
+.schedule-handle-end { bottom:0; }
+.schedule-handle:hover { background:color-mix(in srgb,var(--activity-color) 45%,transparent); }
+.schedule-gap,.schedule-future,.schedule-now,.schedule-drag-preview { position:absolute; inset-inline-start:4.5rem; inset-inline-end:0; pointer-events:none; }
+.schedule-gap { background:repeating-linear-gradient(135deg,transparent,transparent 7px,color-mix(in srgb,var(--muted-foreground) 8%,transparent) 7px,color-mix(in srgb,var(--muted-foreground) 8%,transparent) 8px); z-index:0; }
+.schedule-future { background:color-mix(in srgb,var(--muted) 25%,transparent); z-index:0; }
+.schedule-now { border-top:2px solid var(--primary); z-index:3; }
+.schedule-now::before { content:''; position:absolute; width:7px; height:7px; border-radius:50%; background:var(--primary); top:-4px; left:0; }
+.schedule-drag-preview { z-index:5; background:color-mix(in srgb,var(--activity-color) 25%,var(--card)); border:2px dashed var(--activity-color); border-radius:4px; min-height:5px; }
+.schedule-neighbor-preview { opacity:.65; }
+.schedule-drag-tooltip { position:fixed; z-index:1000; pointer-events:none; background:var(--foreground); color:var(--background); padding:7px 10px; border-radius:6px; font-size:12px; white-space:pre-line; }
+.schedule-context-menu { position:fixed; z-index:1000; display:grid; min-width:150px; background:var(--card); color:var(--foreground); border:1px solid var(--border); padding:5px; border-radius:7px; box-shadow:var(--shadow-lg); }
+.schedule-context-menu button { padding:8px 12px; border:0; background:transparent; color:inherit; text-align:start; border-radius:4px; }
+.schedule-context-menu button:hover,.schedule-context-menu button:focus-visible { background:var(--accent); }
+.schedule-gaps { margin-top:12px; font-size:12px; }
+.schedule-gaps summary { cursor:pointer; padding:5px 0; }
+.schedule-gaps li { padding:3px 0; }
+@media(max-width:760px) { .day-schedule [data-scheduler-scroll] { max-height:480px !important; } .schedule-event-location { display:none; } }

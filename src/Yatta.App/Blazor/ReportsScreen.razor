@@ -77,6 +77,7 @@
             <section class="card calendar-detail">
                 <div class="section-title"><h2>@Detail.Date.ToString("D")</h2><DayTypeBadge Type="Detail.DayType" /><BbButton OnClick="OpenDetailConfig" Variant="ButtonVariant.Outline">@L.GetString("Button_Configure")</BbButton></div>
                 <p>@L.GetString("Dashboard_WorkedTime"): @UiFormat.Duration(Detail.WorkedDuration) / @UiFormat.Duration(Detail.TargetDuration)</p>
+                <DaySchedule @key="Detail.Date" Date="Detail.Date" Records="Detail.Records" Activities="ActivityLookup" />
                 @if (Detail.Records.Count == 0) { <p>@L.GetString("Empty_NoRecords")</p> }
                 @foreach (TimeRecord record in Detail.Records) { <RecordRow Record="record" Activity="ActivityLookup.FirstOrDefault(a => a.Id == record.ActivityId)" /> }
             </section>
@@ -84,6 +85,7 @@
     }
     @if (Period == "day" && Day is not null)
     {
+        <DaySchedule @key="Day.Date" Date="Day.Date" Records="Day.Records" Activities="ActivityLookup" />
         <div class="section-title"><h2>@L.GetString("Dashboard_Timeline")</h2><DayTypeBadge Type="Day.DayType" /></div>
         @if (Day.Records.Count == 0) { <div class="empty-state">@L.GetString("Empty_NoRecords")</div> }
         else { <div class="record-list">@foreach (TimeRecord record in Day.Records) { <RecordRow Record="record" Activity="ActivityLookup.FirstOrDefault(a => a.Id == record.ActivityId)" /> }</div> }

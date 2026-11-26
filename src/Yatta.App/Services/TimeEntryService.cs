@@ -11,6 +11,37 @@ using Yatta.Core.Models;
 /// </summary>
 public sealed class TimeEntryService
 {
+    /// <summary>Applies an atomic schedule gesture and returns its guarded undo changes.</summary>
+    public async Task<IReadOnlyList<TimeRangeChange>> AdjustScheduleAsync(IReadOnlyList<TimeRecord> snapshot, Guid id, TimeOnly start, TimeOnly end)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            IReadOnlyList<TimeRangeChange> changes = DayScheduleRules.Propose(snapshot, id, start, end, DateTime.Now);
+            if (changes.Count == 0) { return []; }
+            using IServiceScope scope = _scopes.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<ITimeRecordRepository>().ApplyTimeChangesAsync(changes, DateTime.Now);
+            _notifications.ResetTimer();
+            _events.PublishDataChanged();
+            return changes.Select(c => c.Reverse()).ToArray();
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>Reverts the latest schedule gesture only when its committed times still match.</summary>
+    public async Task UndoScheduleAsync(IReadOnlyList<TimeRangeChange> changes)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            using IServiceScope scope = _scopes.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<ITimeRecordRepository>().ApplyTimeChangesAsync(changes, DateTime.Now, false);
+            _notifications.ResetTimer();
+            _events.PublishDataChanged();
+        }
+        finally { _gate.Release(); }
+    }
+
     private readonly IServiceScopeFactory _scopes;
     private readonly UiEventService _events;
     private readonly INotificationService _notifications;

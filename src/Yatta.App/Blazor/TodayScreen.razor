@@ -49,6 +49,8 @@
         </BbCard>
     </div>
 
+    <DaySchedule Date="@DateOnly.FromDateTime(Now)" Records="Records" Activities="Activities" OnEdit="EditRecord" OnCreate="EditRecord" />
+
     <div class="section-title"><h2>@L.GetString("Today_Records")</h2><span class="muted">@Records.Count</span></div>
     @if (Records.Count == 0)
     {

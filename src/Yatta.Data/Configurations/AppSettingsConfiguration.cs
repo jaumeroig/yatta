@@ -56,5 +56,13 @@ public class AppSettingsConfiguration : IEntityTypeConfiguration<AppSettings>
         builder.Property(s => s.DefaultWorkingDaysMask)
             .IsRequired()
             .HasDefaultValue((int)WeeklyWorkingDays.Weekdays);
+
+        builder.Property(s => s.ScheduleStartHour)
+            .HasDefaultValue(7)
+            .ValueGeneratedNever();
+
+        builder.Property(s => s.ScheduleEndHour)
+            .HasDefaultValue(19)
+            .ValueGeneratedNever();
     }
 }

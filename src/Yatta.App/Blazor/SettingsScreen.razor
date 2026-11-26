@@ -31,6 +31,21 @@
                 <div class="setting-line"><span><strong>@L.GetString("Label_WorkdayDuration")</strong><small>@L.GetString("Description_WorkdayDuration")</small></span><div class="inline-fields"><input type="number" min="0" max="23" aria-label="@L.GetString("Unit_Hours")" @bind="WorkdayHours" style="width:65px" /><span>@L.GetString("Unit_Hours")</span><input type="number" min="0" max="59" aria-label="@L.GetString("Unit_Minutes")" @bind="WorkdayMinutes" style="width:65px" /><span>@L.GetString("Unit_Minutes")</span></div></div>
                 <div class="setting-line"><span><strong>@L.GetString("Label_DefaultWorkingDays")</strong><small>@L.GetString("Description_DefaultWorkingDays")</small></span><div class="day-pills">@for (int i = 0; i < 7; i++) { int index = i; <AppCheckbox Checked="@DaySelected(index)" CheckedChanged="selected => ChangeDay(index, selected)" Label="@L.GetString(DayKeys[index])" /> }</div></div>
             </section>
+            <section class="card">
+                <h2>@L.GetString("Schedule_VisibleHours")</h2>
+                <div class="setting-line">
+                    <label for="schedule-start-hour">@L.GetString("Schedule_VisibleFrom")</label>
+                    <select id="schedule-start-hour" @bind="Settings.ScheduleStartHour">
+                        @for (int hour = 0; hour < 24; hour++) { <option value="@hour">@($"{hour:00}:00")</option> }
+                    </select>
+                </div>
+                <div class="setting-line">
+                    <label for="schedule-end-hour">@L.GetString("Schedule_VisibleTo")</label>
+                    <select id="schedule-end-hour" @bind="Settings.ScheduleEndHour">
+                        @for (int hour = 1; hour <= 24; hour++) { <option value="@hour">@($"{hour:00}:00")</option> }
+                    </select>
+                </div>
+            </section>
             <section class="card"><h2>@L.GetString("Settings_Section_KeyboardShortcuts")</h2><div class="setting-line"><span><strong>@L.GetString("Label_GlobalHotkey")</strong><small>@L.GetString("Description_GlobalHotkey")</small></span><BbInput @bind-Value="HotkeyText" Placeholder="Control+Alt+A" AriaLabel="@L.GetString("Label_GlobalHotkey")" /></div></section>
             <section class="card"><h2>@L.GetString("Settings_Section_DataRetention")</h2>
                 <div class="setting-line"><span><strong>@L.GetString("Label_RetentionPolicy")</strong><small>@L.GetString("Description_RetentionPolicy")</small></span><select aria-label="@L.GetString("Label_RetentionPolicy")" @bind="Settings.RetentionPolicy"><option value="@RetentionPolicy.Forever">@L.GetString("RetentionPolicy_Forever")</option><option value="@RetentionPolicy.OneYear">@L.GetString("RetentionPolicy_OneYear")</option><option value="@RetentionPolicy.TwoYears">@L.GetString("RetentionPolicy_TwoYears")</option><option value="@RetentionPolicy.ThreeYears">@L.GetString("RetentionPolicy_ThreeYears")</option><option value="@RetentionPolicy.Custom">@L.GetString("RetentionPolicy_Custom")</option></select></div>
@@ -92,6 +107,12 @@
         if (Settings is null) { return; }
         Message = string.Empty;
         if (!Hotkey.ValidateHotkey(HotkeyText, out string error)) { Message = L.GetString(error); return; }
+        if (Settings.ScheduleStartHour is < 0 or > 23 || Settings.ScheduleEndHour > 24 ||
+            Settings.ScheduleEndHour <= Settings.ScheduleStartHour)
+        {
+            Message = L.GetString("Schedule_InvalidVisibleHours");
+            return;
+        }
         if (Settings.NotificationIntervalMinutes is < 1 or > 1440 || WorkdayHours is < 0 or > 23 || WorkdayMinutes is < 0 or > 59 || (Settings.RetentionPolicy == RetentionPolicy.Custom && Settings.CustomRetentionDays < 1)) { Message = L.GetString("Validation_TargetDurationInvalid"); return; }
         Settings.Language = LanguageChoice == "system" ? null : LanguageChoice;
         Settings.GlobalHotkey = HotkeyText;

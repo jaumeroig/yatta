@@ -1153,4 +1153,18 @@
   <data name="UI_Calendar" xml:space="preserve"><value>Calendario mensual</value></data>
   <data name="UI_Saving" xml:space="preserve"><value>Guardando…</value></data>
 <data name="Validation_InvalidDate" xml:space="preserve"><value>La fecha no es válida</value></data>
+  <data name="Schedule_Undo" xml:space="preserve"><value>Deshacer ajuste</value></data>
+  <data name="Schedule_Help" xml:space="preserve"><value>Arrastra los tramos o sus extremos para ajustar el horario en pasos de 5 minutos. Haz clic para editar; selecciona un hueco para añadir un registro.</value></data>
+  <data name="Schedule_Unrecorded" xml:space="preserve"><value>Sin registrar</value></data>
+  <data name="Schedule_Conflict" xml:space="preserve"><value>Los horarios han cambiado. Se han recargado los datos; vuelve a intentarlo.</value></data>
+  <data name="Schedule_InvalidRange" xml:space="preserve"><value>El ajuste debe tener una duración positiva, quedar dentro del día y no alcanzar el futuro.</value></data>
+  <data name="Schedule_ActiveLocked" xml:space="preserve"><value>El tramo en curso se puede editar desde el formulario, pero no arrastrar ni ajustar como vecino.</value></data>
+  <data name="Schedule_UseEditor" xml:space="preserve"><value>Haz clic en el tramo para editar o pulsa Supr para eliminar.</value></data>
+  <data name="Blueprint_Scheduler_TimeSlots" xml:space="preserve"><value>Franjas horarias de la jornada</value></data>
+  <data name="Schedule_VisibleHours" xml:space="preserve"><value>Horas visibles en la línea temporal</value></data>
+  <data name="Schedule_VisibleFrom" xml:space="preserve"><value>Desde</value></data>
+  <data name="Schedule_VisibleTo" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Schedule_InvalidVisibleHours" xml:space="preserve"><value>La hora final de la línea temporal debe ser posterior a la inicial.</value></data>
+  <data name="Schedule_ShowFullDay" xml:space="preserve"><value>Ver todo el día</value></data>
+  <data name="Schedule_ShowConfiguredHours" xml:space="preserve"><value>Ver el horario configurado</value></data>
 </root>

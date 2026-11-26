@@ -90,4 +90,10 @@ public class AppSettings
     /// whether it is treated as a <see cref="DayType.WorkDay"/> or <see cref="DayType.NonWorkingDay"/>.
     /// </summary>
     public int DefaultWorkingDaysMask { get; set; } = (int)WeeklyWorkingDays.Weekdays;
+
+    /// <summary>Gets or sets the first visible hour of the daily scheduler.</summary>
+    public int ScheduleStartHour { get; set; } = 7;
+
+    /// <summary>Gets or sets the exclusive last visible hour of the daily scheduler.</summary>
+    public int ScheduleEndHour { get; set; } = 19;
 }
